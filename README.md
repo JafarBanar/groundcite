@@ -73,6 +73,23 @@ report = validate(
 )
 ```
 
+### Lists and ranges
+
+When one citation names several sources, each of them is checked.
+
+- `NUMERIC` reads `[3, 7]`, `[3; 7]`, `[3 and 7]` and ranges such as `[3-5]`, which
+  stands for 3, 4 and 5. A range that runs backwards or spans more than 1000 numbers
+  fails the check. `[0-9]` in an answer is read as a range too.
+- `SOURCE_N` reads lists after the plural (`Sources 3 and 7`) and lists that end at a
+  closing bracket (`[Source 3, 7]`). Otherwise only the first number is read, so
+  `Source 3, 40 bolts` cites source 3.
+- `BRACKET_ID` reads `[SB-2231, SB-2240]`. Ranges of ids are not supported.
+- `THREEGPP` reads further clauses when each one has its own marker:
+  `TS 38.331 §5.3.5.3 and §5.3.5.4`. Ranges are not supported: `§5.1-5.3` is read as
+  §5.1 only. The plural `clauses 5.1 and 5.2` is not recognised as a citation.
+- `custom()` treats each match as one ref. To read lists, build a `CitationPattern` with
+  a `split` function that turns the captured text into a list of refs.
+
 ### Coverage
 
 By default every factual sentence must carry a citation (`min_coverage=1.0`). Headings,

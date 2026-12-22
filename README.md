@@ -4,8 +4,7 @@
 
 Verify in code that an LLM answer cites only the sources it was actually given.
 
-Asking a model to cite its sources is a request. Checking it in Python is a guarantee.
-`groundcite` runs after the model has spoken: it extracts every citation from the answer,
+`groundcite` runs after the model has spoken: it extracts the citations from the answer,
 checks that each one resolves to a source you supplied, measures how many factual
 sentences carry a citation, and optionally verifies quoted spans against the source text.
 If anything fails, you refuse instead of returning the answer.
@@ -52,11 +51,14 @@ return text
 
 | Pattern | Matches | Source ids look like |
 |---|---|---|
-| `NUMERIC` (default) | `[3]`, `[3, 5]`, `[3][5]` | `3` or `"3"` |
+| `NUMERIC` (default) | `[3]`, `[3][5]` | `3` or `"3"` |
 | `SOURCE_N` | `[Source 3]`, `(source 3)` | `3` |
 | `BRACKET_ID` | `[SB-2231]`, `[manual_ch4]` | `"sb-2231"` (case-insensitive) |
 | `THREEGPP` | `TS 38.331 §5.3.5.3`, `TS 38.331 clause 5.3.5.3` | `"TS 38.331 §5.3.5.3"` |
 | `custom(r"...(?P<ref>...)...")` | anything | whatever `ref` captures |
+
+Known limitation in 0.1.0: in a comma list such as `[3, 5]`, `NUMERIC` reads only the first
+number, so an unsupplied id later in the list passes. Ask the model for `[3][5]`.
 
 ### Quote check
 
@@ -94,9 +96,8 @@ cites something it was not given.
 ## What it does not do
 
 It does not judge whether a cited source actually supports the sentence. That needs a
-model or a human. `groundcite` guarantees the cheaper, sharper property: nothing is
-cited that was not supplied, and nothing is stated without a citation. In practice
-that removes the most damaging failure, the fabricated reference.
+model or a human. `groundcite` checks something cheaper: every citation it extracts was
+supplied, and every counted sentence carries one. This catches fabricated references.
 
 ## The report
 
